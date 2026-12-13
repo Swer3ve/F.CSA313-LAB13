@@ -1,7 +1,7 @@
 """Лаб 13, Хэсэг B — calc.py-гийн шинж чанарт суурилсан тестүүд (Hypothesis).
 Oracle = calc.py-гийн толгойн СПЕЦИФИКАЦИ."""
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
 import calc
 
@@ -80,7 +80,14 @@ def test_total_score_in_range(args):
 
 
 # 9. Алдааны гэрээ ТАЛБАР БҮРД: НЭГ талбар мужаас гадуур (доод БА дээд тал), бусад нь мужид -> ValueError
-@pytest.mark.parametrize("field", list(SPEC))
+# B1-д олдсон хумисан сөрөг жишээ: field='lab', lab=41 -> ValueError гараагүй.
+# Спек: лаб 0-40; код `lab > 50` гэж шалгадаг тул 41-50 хүлээн авч, нийлбэр 100-аас хэтэрч болно.
+@pytest.mark.parametrize("field", [
+    pytest.param(f, marks=pytest.mark.xfail(
+        strict=True, reason="calc.py: lab-ийн дээд хязгаар 40 биш 50 (спек зөрчсөн)")) if f == "lab" else f
+    for f in SPEC
+])
+@example(others={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, below=False, offset=1)
 @given(others=st.fixed_dictionaries({k: st.integers(lo, hi) for k, (lo, hi) in SPEC.items()}),
        below=st.booleans(), offset=st.integers(min_value=1))
 def test_total_score_rejects_out_of_range(field, others, below, offset):
