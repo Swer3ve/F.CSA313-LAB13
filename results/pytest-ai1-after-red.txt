@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/erkhembayar/Documents/Batalgaa/F.CSA313-LAB13
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.170.36, platformdirs-4.14.10
+collected 96 items
+
+tests_ai1/test_calc.py ..............................................x.. [ 51%]
+..............F................................                          [100%]
+
+=================================== FAILURES ===================================
+_____________ test_total_score_just_outside_limits[5-40.01-5-5-15] _____________
+
+att = 5, lab = 40.01, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        "att, lab, quiz1, quiz2, exam",
+        [
+            (-0.01, 20, 5, 5, 15),
+            (10.01, 20, 5, 5, 15),
+            (5, -0.01, 5, 5, 15),
+            (5, 40.01, 5, 5, 15),
+            (5, 20, -0.01, 5, 15),
+            (5, 20, 10.01, 5, 15),
+            (5, 20, 5, -0.01, 15),
+            (5, 20, 5, 10.01, 15),
+            (5, 20, 5, 5, -0.01),
+            (5, 20, 5, 5, 30.01),
+        ],
+    )
+    def test_total_score_just_outside_limits(
+        att, lab, quiz1, quiz2, exam
+    ):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:207: Failed
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-after.json
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc.py::test_total_score_just_outside_limits[5-40.01-5-5-15]
+=================== 1 failed, 94 passed, 1 xfailed in 0.16s ====================

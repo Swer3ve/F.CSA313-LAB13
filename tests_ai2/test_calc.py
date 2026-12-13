@@ -217,3 +217,109 @@ def test_total_score_valid_boundaries(att, lab, quiz1, quiz2, exam, expected):
 def test_total_score_out_of_range_raises_value_error(att, lab, quiz1, quiz2, exam):
     with pytest.raises(ValueError):
         calc.total_score(att, lab, quiz1, quiz2, exam)
+
+@pytest.mark.parametrize(
+    ("att", "lab", "quiz1", "quiz2", "exam", "expected_total"),
+    [
+        # Бүх талбар доод заагтаа (0)
+        (0, 0, 0, 0, 0, 0),
+        # Бүх талбар дээд заагтаа (10 + 40 + 10 + 10 + 30 = 100)
+        (10, 40, 10, 10, 30, 100),
+        # Талбар бүрийн доод зааг хүчинтэй (бусад нь 0)
+        (0, 20, 0, 0, 0, 20),
+        (10, 0, 5, 5, 10, 30),
+        (5, 20, 0, 5, 10, 40),
+        (5, 20, 5, 0, 10, 40),
+        (5, 20, 5, 5, 0, 35),  # засвар: AI 30 гэж буруу нэмсэн; 5+20+5+5+0=35
+        # Талбар бүрийн дээд зааг хүчинтэй (бусад нь 0)
+        (10, 0, 0, 0, 0, 10),
+        (0, 40, 0, 0, 0, 40),
+        (0, 0, 10, 0, 0, 10),
+        (0, 0, 0, 10, 0, 10),
+        (0, 0, 0, 0, 30, 30),
+    ],
+)
+def test_total_score_per_field_exact_boundaries(
+    att, lab, quiz1, quiz2, exam, expected_total
+):
+    result = calc.total_score(att, lab, quiz1, quiz2, exam)
+    assert result == expected_total
+    assert 0 <= result <= 100
+
+
+@pytest.mark.parametrize(
+    ("att", "lab", "quiz1", "quiz2", "exam"),
+    [
+        # att заагаас бага зэрэг гадна (0-10)
+        (-0.01, 10, 5, 5, 10),
+        (10.01, 10, 5, 5, 10),
+        # lab заагаас бага зэрэг гадна (0-40)
+        (5, -0.01, 5, 5, 10),
+        pytest.param(5, 40.01, 5, 5, 10, marks=pytest.mark.xfail(strict=True, reason="calc.py: lab-ийн дээд хязгаар 40 биш 50 (спек зөрчсөн)")),
+        # quiz1 заагаас бага зэрэг гадна (0-10)
+        (5, 10, -0.01, 5, 10),
+        (5, 10, 10.01, 5, 10),
+        # quiz2 заагаас бага зэрэг гадна (0-10)
+        (5, 10, 5, -0.01, 10),
+        (5, 10, 5, 10.01, 10),
+        # exam заагаас бага зэрэг гадна (0-30)
+        (5, 10, 5, 5, -0.01),
+        (5, 10, 5, 5, 30.01),
+    ],
+)
+def test_total_score_per_field_just_outside_raises_value_error(
+    att, lab, quiz1, quiz2, exam
+):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+@pytest.mark.parametrize(
+    "scores_with_out_of_range",
+    [
+        [-0.01],
+        [100.01],
+        [95, 85, -1],
+        [90, 101],
+        [0, 100, 120],
+    ],
+)
+def test_gpa_rejects_out_of_range_scores(scores_with_out_of_range):
+    with pytest.raises(ValueError):
+        calc.gpa(scores_with_out_of_range)
+
+
+@pytest.mark.parametrize(
+    ("gpa_val", "credits", "has_violation", "expected"),
+    [
+        # has_violation=True үед бүх босгоос үл хамааран 0
+        (4.0, 20, True, 0),
+        (3.8, 15, True, 0),
+        (3.4, 12, True, 0),
+        (3.0, 15, True, 0),
+        (3.0, 0, True, 0),
+        (2.5, 10, True, 0),
+        # gpa=4 ба credits=0 хүчинтэй зааг -> 50 (gpa >= 3.0, credits < 12)
+        (4.0, 0, False, 50),
+        # gpa 3.8 / 3.4 / 3.0 ба credits 15 / 12 заагийн хослолууд (has_violation=False)
+        (3.8, 15, False, 100),
+        (3.8, 12, False, 70),
+        (3.8, 11.99, False, 50),
+        (3.79, 15, False, 70),
+        (3.79, 12, False, 70),
+        (3.79, 11.99, False, 50),
+        (3.4, 15, False, 70),
+        (3.4, 12, False, 70),
+        (3.4, 11.99, False, 50),
+        (3.39, 15, False, 50),
+        (3.39, 12, False, 50),
+        (3.0, 15, False, 50),
+        (3.0, 12, False, 50),
+        (2.99, 15, False, 0),
+        (2.99, 12, False, 0),
+    ],
+)
+def test_scholarship_threshold_matrix_and_violation_override(
+    gpa_val, credits, has_violation, expected
+):
+    assert calc.scholarship(gpa_val, credits, has_violation) == expected

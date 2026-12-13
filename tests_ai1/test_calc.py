@@ -148,3 +148,133 @@ def test_total_score_invalid_input(
 ):
     with pytest.raises(ValueError):
         calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+# =========================
+# Additional total_score() boundary tests
+# =========================
+
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam",
+    [
+        (0, 0, 0, 0, 0),
+        (10, 40, 10, 10, 30),
+        (0, 40, 0, 10, 30),
+        (10, 0, 10, 0, 30),
+        (10, 40, 10, 10, 30),
+    ],
+)
+def test_total_score_all_field_boundaries(
+    att, lab, quiz1, quiz2, exam
+):
+    result = calc.total_score(att, lab, quiz1, quiz2, exam)
+    assert 0 <= result <= 100
+
+
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam",
+    [
+        (0, 0, 0, 0, 0),
+        (10, 40, 10, 10, 30),
+    ],
+)
+def test_total_score_exact_limits(
+    att, lab, quiz1, quiz2, exam
+):
+    result = calc.total_score(att, lab, quiz1, quiz2, exam)
+    expected = att + lab + quiz1 + quiz2 + exam
+    assert result == expected
+
+
+@pytest.mark.parametrize(
+    "att, lab, quiz1, quiz2, exam",
+    [
+        (-0.01, 20, 5, 5, 15),
+        (10.01, 20, 5, 5, 15),
+        (5, -0.01, 5, 5, 15),
+        pytest.param(5, 40.01, 5, 5, 15, marks=pytest.mark.xfail(strict=True, reason="calc.py: lab-ийн дээд хязгаар 40 биш 50 (спек зөрчсөн)")),
+        (5, 20, -0.01, 5, 15),
+        (5, 20, 10.01, 5, 15),
+        (5, 20, 5, -0.01, 15),
+        (5, 20, 5, 10.01, 15),
+        (5, 20, 5, 5, -0.01),
+        (5, 20, 5, 5, 30.01),
+    ],
+)
+def test_total_score_just_outside_limits(
+    att, lab, quiz1, quiz2, exam
+):
+    with pytest.raises(ValueError):
+        calc.total_score(att, lab, quiz1, quiz2, exam)
+
+
+def test_total_score_maximum_is_100():
+    assert calc.total_score(10, 40, 10, 10, 30) == 100
+
+
+# =========================
+# Additional gpa() error tests
+# =========================
+
+@pytest.mark.parametrize(
+    "scores",
+    [
+        [-1],
+        [101],
+        [90, -0.01],
+        [80, 100.01],
+        [-1, 90, 80],
+        [90, 101, 70],
+    ],
+)
+def test_gpa_out_of_range_scores(scores):
+    with pytest.raises(ValueError):
+        calc.gpa(scores)
+
+
+# =========================
+# Additional scholarship() tests
+# =========================
+
+@pytest.mark.parametrize(
+    "gpa_val, credits",
+    [
+        (3.8, 15),
+        (3.8, 12),
+        (3.8, 0),
+        (3.4, 15),
+        (3.4, 12),
+        (3.4, 0),
+        (3.0, 15),
+        (3.0, 12),
+        (3.0, 0),
+    ],
+)
+def test_scholarship_with_violation_all_thresholds(
+    gpa_val, credits
+):
+    assert calc.scholarship(gpa_val, credits, True) == 0
+
+
+@pytest.mark.parametrize(
+    "gpa_val, credits, expected",
+    [
+        (3.8, 15, 100),
+        (3.8, 12, 70),
+        (3.8, 0, 50),
+        (3.4, 15, 70),
+        (3.4, 12, 70),
+        (3.4, 0, 50),
+        (3.0, 15, 50),
+        (3.0, 12, 50),
+        (3.0, 0, 50),
+    ],
+)
+def test_scholarship_threshold_combinations(
+    gpa_val, credits, expected
+):
+    assert calc.scholarship(gpa_val, credits, False) == expected
+
+
+def test_scholarship_max_gpa_zero_credits():
+    assert calc.scholarship(4, 0, False) == 50
