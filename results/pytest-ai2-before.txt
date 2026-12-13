@@ -1,0 +1,121 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/erkhembayar/Documents/Batalgaa/F.CSA313-LAB13
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.170.36, platformdirs-4.14.10
+collected 79 items
+
+tests_ai2/test_calc.py ................................................. [ 62%]
+.....................FFF......                                           [100%]
+
+=================================== FAILURES ===================================
+_______ test_total_score_out_of_range_raises_value_error[5-40.1-5-5-15] ________
+
+att = 5, lab = 40.1, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        ("att", "lab", "quiz1", "quiz2", "exam"),
+        [
+            # att гадуур (0-10)
+            (-0.1, 20, 5, 5, 15),
+            (10.1, 20, 5, 5, 15),
+            # lab гадуур (0-40) — зориудаар тавьсан 41, 50 зэрэг утгууд ValueError өгөх ёстой
+            (5, -0.1, 5, 5, 15),
+            (5, 40.1, 5, 5, 15),
+            (5, 41, 5, 5, 15),
+            (5, 50, 5, 5, 15),
+            # quiz1 гадуур (0-10)
+            (5, 20, -1, 5, 15),
+            (5, 20, 10.1, 5, 15),
+            # quiz2 гадуур (0-10)
+            (5, 20, 5, -1, 15),
+            (5, 20, 5, 11, 15),
+            # exam гадуур (0-30)
+            (5, 20, 5, 5, -0.1),
+            (5, 20, 5, 5, 30.1),
+        ],
+    )
+    def test_total_score_out_of_range_raises_value_error(att, lab, quiz1, quiz2, exam):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:218: Failed
+________ test_total_score_out_of_range_raises_value_error[5-41-5-5-15] _________
+
+att = 5, lab = 41, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        ("att", "lab", "quiz1", "quiz2", "exam"),
+        [
+            # att гадуур (0-10)
+            (-0.1, 20, 5, 5, 15),
+            (10.1, 20, 5, 5, 15),
+            # lab гадуур (0-40) — зориудаар тавьсан 41, 50 зэрэг утгууд ValueError өгөх ёстой
+            (5, -0.1, 5, 5, 15),
+            (5, 40.1, 5, 5, 15),
+            (5, 41, 5, 5, 15),
+            (5, 50, 5, 5, 15),
+            # quiz1 гадуур (0-10)
+            (5, 20, -1, 5, 15),
+            (5, 20, 10.1, 5, 15),
+            # quiz2 гадуур (0-10)
+            (5, 20, 5, -1, 15),
+            (5, 20, 5, 11, 15),
+            # exam гадуур (0-30)
+            (5, 20, 5, 5, -0.1),
+            (5, 20, 5, 5, 30.1),
+        ],
+    )
+    def test_total_score_out_of_range_raises_value_error(att, lab, quiz1, quiz2, exam):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:218: Failed
+________ test_total_score_out_of_range_raises_value_error[5-50-5-5-15] _________
+
+att = 5, lab = 50, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        ("att", "lab", "quiz1", "quiz2", "exam"),
+        [
+            # att гадуур (0-10)
+            (-0.1, 20, 5, 5, 15),
+            (10.1, 20, 5, 5, 15),
+            # lab гадуур (0-40) — зориудаар тавьсан 41, 50 зэрэг утгууд ValueError өгөх ёстой
+            (5, -0.1, 5, 5, 15),
+            (5, 40.1, 5, 5, 15),
+            (5, 41, 5, 5, 15),
+            (5, 50, 5, 5, 15),
+            # quiz1 гадуур (0-10)
+            (5, 20, -1, 5, 15),
+            (5, 20, 10.1, 5, 15),
+            # quiz2 гадуур (0-10)
+            (5, 20, 5, -1, 15),
+            (5, 20, 5, 11, 15),
+            # exam гадуур (0-30)
+            (5, 20, 5, 5, -0.1),
+            (5, 20, 5, 5, 30.1),
+        ],
+    )
+    def test_total_score_out_of_range_raises_value_error(att, lab, quiz1, quiz2, exam):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai2/test_calc.py:218: Failed
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai2-before.json
+=========================== short test summary info ============================
+FAILED tests_ai2/test_calc.py::test_total_score_out_of_range_raises_value_error[5-40.1-5-5-15]
+FAILED tests_ai2/test_calc.py::test_total_score_out_of_range_raises_value_error[5-41-5-5-15]
+FAILED tests_ai2/test_calc.py::test_total_score_out_of_range_raises_value_error[5-50-5-5-15]
+========================= 3 failed, 76 passed in 0.14s =========================

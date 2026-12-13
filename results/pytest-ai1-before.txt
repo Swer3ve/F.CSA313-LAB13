@@ -1,0 +1,76 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/erkhembayar/Documents/Batalgaa/F.CSA313-LAB13
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.170.36, platformdirs-4.14.10
+collected 53 items
+
+tests_ai1/test_calc.py ....................F.........................F.. [ 92%]
+....                                                                     [100%]
+
+=================================== FAILURES ===================================
+_______________ test_gpa_calculation[scores6-3.3333333333333335] _______________
+
+scores = [90, 90, 80], expected = 3.3333333333333335
+
+    @pytest.mark.parametrize(
+        "scores, expected",
+        [
+            ([95], 4.0),
+            ([85], 3.0),
+            ([75], 2.0),
+            ([65], 1.0),
+            ([50], 0.0),
+            ([95, 85, 75, 65, 50], 2.0),
+            ([90, 90, 80], 10 / 3),
+        ],
+    )
+    def test_gpa_calculation(scores, expected):
+>       assert calc.gpa(scores) == pytest.approx(expected)
+E       assert 3.6666666666666665 == 3.3333333333333335 ± 3.3e-06
+E         
+E         comparison failed
+E         Obtained: 3.6666666666666665
+E         Expected: 3.3333333333333335 ± 3.3e-06
+
+tests_ai1/test_calc.py:52: AssertionError
+_________________ test_total_score_invalid_input[10-41-5-5-15] _________________
+
+att = 10, lab = 41, quiz1 = 5, quiz2 = 5, exam = 15
+
+    @pytest.mark.parametrize(
+        "att, lab, quiz1, quiz2, exam",
+        [
+            (-1, 20, 5, 5, 15),
+            (11, 20, 5, 5, 15),
+            (10, -1, 5, 5, 15),
+            (10, 41, 5, 5, 15),
+            (10, 20, -1, 5, 15),
+            (10, 20, 11, 5, 15),
+            (10, 20, 5, -1, 15),
+            (10, 20, 5, 11, 15),
+            (10, 20, 5, 5, -1),
+            (10, 20, 5, 5, 31),
+        ],
+    )
+    def test_total_score_invalid_input(
+        att, lab, quiz1, quiz2, exam
+    ):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests_ai1/test_calc.py:149: Failed
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-before.json
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc.py::test_gpa_calculation[scores6-3.3333333333333335]
+FAILED tests_ai1/test_calc.py::test_total_score_invalid_input[10-41-5-5-15]
+========================= 2 failed, 51 passed in 0.14s =========================
